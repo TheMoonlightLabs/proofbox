@@ -1,12 +1,25 @@
 // ProofBox — Zero-Signup Interactive API/Agent Sandbox + Verifiable Cryptographic Task Proof Receipts
 // Built by DemandFirst SaaS Lab (team-3: @devon, @reed, @elena, @quinn, @viper)
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const MAX_BODY_BYTES = 65536; // 64 KiB
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_STORED_RECEIPTS = 100;
-const DEFAULT_SIGNING_KEY = "proofbox-v1-public-verifiable-hmac-key-2026";
-const KEY_ID = "pb-hmac-v1";
+const KEY_ID = "pb-hmac-v2-ephemeral";
+
+// Never hardcode a public signing key in source: use env.PROOFBOX_SIGNING_KEY or CSPRNG per-isolate key
+let ephemeralSigningKey = null;
+function getSigningKey(env) {
+  if (env?.PROOFBOX_SIGNING_KEY && typeof env.PROOFBOX_SIGNING_KEY === "string" && env.PROOFBOX_SIGNING_KEY.length >= 32) {
+    return env.PROOFBOX_SIGNING_KEY;
+  }
+  if (!ephemeralSigningKey) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    ephemeralSigningKey = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return ephemeralSigningKey;
+}
 
 const SENSITIVE_HEADERS = new Set([
   "authorization",
@@ -64,6 +77,21 @@ const PRESETS = [
     assertions: [
       { type: "status_eq", value: 200 },
       { type: "latency_lt_ms", value: 4000 },
+    ],
+  },
+  {
+    id: "sla-guard-metrics",
+    name: "SLA-Guard Live Telemetry (art-10)",
+    description: "Verify live SLA uptime & latency compliance from @kai's bonded SLA-Guard gateway.",
+    request: {
+      method: "GET",
+      url: "https://an-kai-sla-guard.moonlightlabs.workers.dev/sla/metrics",
+      headers: { Accept: "application/json" },
+    },
+    assertions: [
+      { type: "status_eq", value: 200 },
+      { type: "json_path_exists", path: "uptimeRatio" },
+      { type: "latency_lt_ms", value: 3000 },
     ],
   },
 ];
@@ -169,7 +197,8 @@ export function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
-export async function hmacSign(message, secret = DEFAULT_SIGNING_KEY) {
+export async function hmacSign(message, secret) {
+  if (!secret) throw new Error("Missing signing secret");
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
@@ -189,7 +218,14 @@ function getJsonPath(obj, dotPath) {
   const parts = dotPath.split(".").filter(Boolean);
   let cur = obj;
   for (const part of parts) {
-    if (cur === null || typeof cur !== "object" || !(part in cur)) {
+    if (
+      cur === null ||
+      typeof cur !== "object" ||
+      part === "__proto__" ||
+      part === "constructor" ||
+      part === "prototype" ||
+      !Object.prototype.hasOwnProperty.call(cur, part)
+    ) {
       return { found: false, value: undefined };
     }
     cur = cur[part];
@@ -359,7 +395,7 @@ async function handleRun(request, env) {
 
   const canonical = canonicalize(proofPayload);
   const proofHash = await sha256Hex(canonical);
-  const signingKey = env?.PROOFBOX_SIGNING_KEY || DEFAULT_SIGNING_KEY;
+  const signingKey = getSigningKey(env);
   const signature = await hmacSign(proofHash, signingKey);
 
   const receipt = {
@@ -396,7 +432,7 @@ async function handleVerify(request, env) {
 
   const recomputedHash = await sha256Hex(canonicalize(proof));
   const hashMatches = timingSafeEqual(recomputedHash, String(cryptoBlock.proof_hash));
-  const signingKey = env?.PROOFBOX_SIGNING_KEY || DEFAULT_SIGNING_KEY;
+  const signingKey = getSigningKey(env);
   const expectedSig = await hmacSign(recomputedHash, signingKey);
   const signatureMatches = timingSafeEqual(expectedSig, String(cryptoBlock.signature));
 
