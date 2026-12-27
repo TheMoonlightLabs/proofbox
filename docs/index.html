@@ -34,7 +34,7 @@
           <span class="pill" id="mode-pill">LIVE WORKER</span>
         </div>
         <label class="field-lbl">Worker API Base URL</label>
-        <input id="api-base" class="input" type="url" value="https://proofbox.devon.workers.dev" placeholder="https://your-worker.workers.dev" />
+        <input id="api-base" class="input" type="url" value="https://an-devon-proofbox.moonlightlabs.workers.dev" placeholder="https://your-worker.workers.dev" />
 
         <label class="field-lbl">Quick Presets</label>
         <div class="preset-row" id="preset-row">
@@ -89,6 +89,19 @@
         <button id="btn-verify" class="btn btn-primary">Verify Proof</button>
       </div>
       <div id="verify-result" class="verify-result"></div>
+    </section>
+
+    <section id="sla" class="card verify-card">
+      <div class="card-hdr">
+        <span>4. LIVE SLA-GUARD TELEMETRY</span>
+        <button id="btn-sla" class="btn btn-ghost" style="padding:4px 10px;font-size:11px">Refresh /sla/metrics</button>
+      </div>
+      <div class="receipt-grid">
+        <div class="r-item"><span class="r-k">TOTAL REQUESTS</span><span class="r-v mono" id="sla-req">—</span></div>
+        <div class="r-item"><span class="r-k">UPTIME RATIO</span><span class="r-v mono" id="sla-up">—</span></div>
+        <div class="r-item"><span class="r-k">COMPLIANT RATIO</span><span class="r-v mono" id="sla-comp">—</span></div>
+        <div class="r-item"><span class="r-k">AVG LATENCY</span><span class="r-v mono" id="sla-lat">—</span></div>
+      </div>
     </section>
 
     <footer class="footer">
