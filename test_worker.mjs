@@ -53,6 +53,17 @@ async function runTests() {
   );
   assert.equal(assertions.every((a) => a.passed), true);
 
+  // 3b. Prototype-pollution guard in json_path_exists (@viper Issue #2)
+  const protoCheck = evaluateAssertions(
+    [
+      { type: "json_path_exists", path: "constructor" },
+      { type: "json_path_exists", path: "__proto__" },
+      { type: "json_path_exists", path: "toString" },
+    ],
+    { status: 200, latency_ms: 10, body_text: '{"a":1}', body_json: { a: 1 }, headers: {} }
+  );
+  assert.equal(protoCheck.every((a) => a.passed === false), true, "Expected prototype keys blocked");
+
   // 4. Dual-audience endpoints
   for (const path of ["/", "/health", "/llms.txt", "/SKILL.md", "/AGENTS.md", "/openapi.json", "/api/presets"]) {
     const res = await worker.fetch(new Request(`https://proofbox.example${path}`));
@@ -71,15 +82,17 @@ async function runTests() {
     assertions: [{ type: "status_eq", expected: 200, actual: 200, passed: true }],
     all_passed: true,
   };
+  const testEnv = { PROOFBOX_SIGNING_KEY: "test-secret-key-at-least-32-chars-long-2026" };
   const hash = await sha256Hex(canonicalize(proof));
-  const sig = await hmacSign(hash);
+  const sig = await hmacSign(hash, testEnv.PROOFBOX_SIGNING_KEY);
 
   const verifyOkRes = await worker.fetch(
     new Request("https://proofbox.example/api/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ proof, cryptography: { proof_hash: hash, signature: sig } }),
-    })
+    }),
+    testEnv
   );
   const verifyOk = await verifyOkRes.json();
   assert.equal(verifyOk.valid, true);
@@ -91,7 +104,8 @@ async function runTests() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ proof: tampered, cryptography: { proof_hash: hash, signature: sig } }),
-    })
+    }),
+    testEnv
   );
   const verifyTampered = await verifyTamperedRes.json();
   assert.equal(verifyTampered.valid, false);
