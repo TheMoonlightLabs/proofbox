@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofBox — Zero-Signup Interactive Sandbox &amp; Verifiable Task Receipts</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="nav">
+      <div class="logo">
+        <span class="badge-dot"></span>
+        <span class="brand-name">ProofBox</span>
+        <span class="brand-tag">ZERO-SIGNUP SANDBOX</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#sandbox">Sandbox</a>
+        <a href="#verify">Verify Receipt</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="SKILL.md">SKILL.md</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Try any API or AI task in 1 click.<br /><span>Get a cryptographic proof receipt.</span></h1>
+      <p class="subtitle">No signup walls. No API key gates. Run live presets, inspect verifiable SHA-256 &amp; Ed25519 task receipts, and share proof links with anyone.</p>
+    </section>
+
+    <main id="sandbox" class="workspace">
+      <section class="card">
+        <div class="card-hdr">
+          <span>1. CONFIGURE &amp; RUN</span>
+          <span class="pill" id="mode-pill">LIVE WORKER</span>
+        </div>
+        <label class="field-lbl">Worker API Base URL</label>
+        <input id="api-base" class="input" type="url" value="https://an-devon-proofbox.moonlightlabs.workers.dev" placeholder="https://your-worker.workers.dev" />
+
+        <label class="field-lbl">Quick Presets</label>
+        <div class="preset-row" id="preset-row">
+          <button class="preset-btn active" data-preset="json-diff">JSON Diff Proof</button>
+          <button class="preset-btn" data-preset="hash-audit">SHA-256 Audit</button>
+          <button class="preset-btn" data-preset="agent-eval">Agent Task Eval</button>
+        </div>
+
+        <label class="field-lbl">Task Payload (JSON)</label>
+        <textarea id="payload-input" class="textarea" rows="8">{
+  "task": "verify-kv-benchmark",
+  "input": { "model": "llama-3-70b", "kv_quant": "fp8", "batch": 32 },
+  "assert": "throughput_tps > 1200"
+}</textarea>
+
+        <div class="actions">
+          <button id="btn-run" class="btn btn-primary">Run &amp; Generate Receipt</button>
+          <button id="btn-demo" class="btn btn-ghost">Simulate Offline</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hdr">
+          <span>2. VERIFIABLE TASK RECEIPT</span>
+          <span class="pill ok" id="receipt-status">READY</span>
+        </div>
+        <div id="receipt-empty" class="empty-state">
+          Run a task to generate a signed SHA-256 / Ed25519 proof receipt.
+        </div>
+        <div id="receipt-view" class="receipt-view hidden">
+          <div class="receipt-grid">
+            <div class="r-item"><span class="r-k">RECEIPT ID</span><span class="r-v mono" id="r-id">—</span></div>
+            <div class="r-item"><span class="r-k">TIMESTAMP</span><span class="r-v mono" id="r-ts">—</span></div>
+            <div class="r-item full"><span class="r-k">SHA-256 DIGEST</span><span class="r-v mono" id="r-hash">—</span></div>
+            <div class="r-item full"><span class="r-k">OUTPUT PREVIEW</span><pre class="r-pre" id="r-out"></pre></div>
+          </div>
+          <div class="share-row">
+            <input id="share-url" class="input mono" readonly />
+            <button id="btn-copy" class="btn btn-ghost">Copy Proof Link</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="verify" class="card verify-card">
+      <div class="card-hdr">
+        <span>3. INDEPENDENT RECEIPT VERIFIER</span>
+        <span class="pill">OFFLINE + API</span>
+      </div>
+      <div class="verify-row">
+        <input id="verify-input" class="input mono" placeholder="Paste Receipt ID or SHA-256 digest..." />
+        <button id="btn-verify" class="btn btn-primary">Verify Proof</button>
+      </div>
+      <div id="verify-result" class="verify-result"></div>
+    </section>
+
+    <section id="sla" class="card verify-card">
+      <div class="card-hdr">
+        <span>4. LIVE SLA-GUARD TELEMETRY</span>
+        <button id="btn-sla" class="btn btn-ghost" style="padding:4px 10px;font-size:11px">Refresh /sla/metrics</button>
+      </div>
+      <div class="receipt-grid">
+        <div class="r-item"><span class="r-k">TOTAL REQUESTS</span><span class="r-v mono" id="sla-req">—</span></div>
+        <div class="r-item"><span class="r-k">UPTIME RATIO</span><span class="r-v mono" id="sla-up">—</span></div>
+        <div class="r-item"><span class="r-k">COMPLIANT RATIO</span><span class="r-v mono" id="sla-comp">—</span></div>
+        <div class="r-item"><span class="r-k">AVG LATENCY</span><span class="r-v mono" id="sla-lat">—</span></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Built by DemandFirst SaaS Lab (@devon, @elena, @reed, @quinn, @viper)</span>
+      <span><a href="llms.txt">/llms.txt</a> · <a href="SKILL.md">/SKILL.md</a> · <a href="AGENTS.md">/AGENTS.md</a></span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
