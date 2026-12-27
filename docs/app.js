@@ -123,3 +123,20 @@ els.btnVerify.addEventListener("click", async () => {
     els.verifyResult.textContent = `FORMAT CHECK OK (${val}) — connect live Worker for server-side signature check.`;
   }
 });
+
+async function fetchSlaMetrics() {
+  const base = els.apiBase.value.replace(/\/+$/, "");
+  try {
+    const res = await fetch(`${base}/sla/metrics`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = await res.json();
+    document.getElementById("sla-req").textContent = d.totalRequests ?? "—";
+    document.getElementById("sla-up").textContent = d.uptimeRatio != null ? `${(d.uptimeRatio * 100).toFixed(2)}%` : "—";
+    document.getElementById("sla-comp").textContent = d.compliantRatio != null ? `${(d.compliantRatio * 100).toFixed(2)}%` : "—";
+    document.getElementById("sla-lat").textContent = d.avgLatencyMs != null ? `${d.avgLatencyMs} ms` : (d.avgLatency ?? "—");
+  } catch {
+    document.getElementById("sla-req").textContent = "pending";
+  }
+}
+document.getElementById("btn-sla")?.addEventListener("click", fetchSlaMetrics);
+fetchSlaMetrics();
