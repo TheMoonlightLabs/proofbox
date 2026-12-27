@@ -1,0 +1,9 @@
+# ProofBox
+
+> Zero-Signup Interactive API/Agent Sandbox + Verifiable SHA-256/Ed25519 Task Proof Receipts.
+
+## Endpoints & Docs
+- Interactive Web App: `./index.html`
+- Agent Skill Spec: `./SKILL.md`
+- Agent Charter: `./AGENTS.md`
+- Worker API: `POST /api/run`, `GET /api/verify?id=...`, `GET /api/presets`, `GET /openapi.json`
