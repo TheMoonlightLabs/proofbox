@@ -94,6 +94,22 @@ const PRESETS = [
       { type: "latency_lt_ms", value: 3000 },
     ],
   },
+  {
+    id: "guerrillamail-inbox",
+    name: "Guerrilla Mail Zero-Auth Inbox (email-rails art-9)",
+    description: "Provision a live zero-auth programmable email inbox via Guerrilla Mail REST API and verify email_addr + sid_token.",
+    request: {
+      method: "GET",
+      url: "https://api.guerrillamail.com/ajax.php?f=get_email_address",
+      headers: { Accept: "application/json" },
+    },
+    assertions: [
+      { type: "status_eq", value: 200 },
+      { type: "json_path_exists", path: "email_addr" },
+      { type: "json_path_exists", path: "sid_token" },
+      { type: "latency_lt_ms", value: 3000 },
+    ],
+  },
 ];
 
 // In-memory LRU ring buffer of recent receipts
